@@ -485,7 +485,6 @@ function HomePage() {
       );
   }
 
-  console.log('[CHAT] Files to upload:', files);
   if (files.length > 0) {
     console.log('[CHAT] Upload started');
     await uploadChatFiles(chatId!, files, messageId);

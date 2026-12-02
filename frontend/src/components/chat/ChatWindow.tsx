@@ -227,6 +227,24 @@ function ChatWindow({
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   const [previewImage, setPreviewImage] = useState<{ src: string; alt: string } | null>(null);
 
+  useEffect(() => {
+    if (!previewImage) return;
+  
+    const handlePreviewKeyDown = (
+      event: globalThis.KeyboardEvent,
+    ) => {
+      if (event.key === 'Escape') {
+        setPreviewImage(null);
+      }
+    };
+  
+    window.addEventListener('keydown', handlePreviewKeyDown);
+  
+    return () => {
+      window.removeEventListener('keydown', handlePreviewKeyDown);
+    };
+  }, [previewImage]);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const messagesContainerRef = useRef<HTMLDivElement>(null);
@@ -610,6 +628,63 @@ function ChatWindow({
                           )
                         )}
 
+                        {message.role === 'user' && (() => {
+                          const messageFiles = chatFiles.filter(
+                            (file) => file.messageId === message.id,
+                          );
+
+                          const localFiles = message.localFiles || [];
+
+                          if (messageFiles.length === 0 && localFiles.length === 0) {
+                            return null;
+                          }
+
+                          return (
+                            <div className="chat-attachments">
+                              <div className="chat-attachments-list">
+                                {messageFiles.map((file) => {
+                                  const FileIcon = getFileIcon(file.originalName);
+                                  const extension = file.originalName
+                                    .split('.')
+                                    .pop()
+                                    ?.toUpperCase();
+
+                                  return (
+                                    <div className="chat-attachment" key={file.id}>
+                                      <div className="chat-attachment-icon">
+                                        <FileIcon size={20} />
+                                      </div>
+                                      <div className="chat-attachment-info">
+                                        <span className="chat-attachment-name">
+                                          {file.originalName}
+                                        </span>
+                                        <small>
+                                          {extension} · {(file.size / 1024 / 1024).toFixed(2)} MB
+                                        </small>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+
+                                {localFiles.map((file, index) => {
+                                  const FileIcon = getFileIcon(file.name);
+                                  return (
+                                    <div className="chat-attachment" key={`${file.name}-${index}`}>
+                                      <div className="chat-attachment-icon">
+                                        <FileIcon size={20} />
+                                      </div>
+                                      <div className="chat-attachment-info">
+                                        <span className="chat-attachment-name">{file.name}</span>
+                                        <small>{(file.size / 1024 / 1024).toFixed(2)} MB</small>
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          );
+                        })()}
+
                         {(!message.id.startsWith('temporary-') || isStopping) && (
                           <div className="message-actions">
                             {!generatedFile && message.role === 'user' && (
@@ -679,75 +754,17 @@ function ChatWindow({
                       </>
                     )}
 
-                    {message.role === 'user' && (() => {
-                      const messageFiles = chatFiles.filter(
-                        (file) => file.messageId === message.id,
-                      );
-
-                      const localFiles = message.localFiles || [];
-
-                      if (messageFiles.length === 0 && localFiles.length === 0) {
-                        return null;
-                      }
-
-                      return (
-                        <div className="chat-attachments">
-                          <div className="chat-attachments-list">
-                            {messageFiles.map((file) => {
-                              const FileIcon = getFileIcon(file.originalName);
-                              const extension = file.originalName
-                                .split('.')
-                                .pop()
-                                ?.toUpperCase();
-
-                              return (
-                                <div className="chat-attachment" key={file.id}>
-                                  <div className="chat-attachment-icon">
-                                    <FileIcon size={20} />
-                                  </div>
-                                  <div className="chat-attachment-info">
-                                    <span className="chat-attachment-name">
-                                      {file.originalName}
-                                    </span>
-                                    <small>
-                                      {extension} · {(file.size / 1024 / 1024).toFixed(2)} MB
-                                    </small>
-                                  </div>
-                                </div>
-                              );
-                            })}
-
-                            {localFiles.map((file, index) => {
-                              const FileIcon = getFileIcon(file.name);
-                              return (
-                                <div className="chat-attachment" key={`${file.name}-${index}`}>
-                                  <div className="chat-attachment-icon">
-                                    <FileIcon size={20} />
-                                  </div>
-                                  <div className="chat-attachment-info">
-                                    <span className="chat-attachment-name">{file.name}</span>
-                                    <small>{(file.size / 1024 / 1024).toFixed(2)} MB</small>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })()}
 
                     {message.sources && message.sources.length > 0 && (
                       <div className="message-sources">
                         <strong>{t.sources}:</strong>
                         {message.sources.map((source, index) => (
-                          <a
+                          <span
                             key={`${source}-${index}`}
-                            href={source}
-                            target="_blank"
-                            rel="noreferrer"
+                            className="message-source"
                           >
                             {source}
-                          </a>
+                          </span>
                         ))}
                       </div>
                     )}

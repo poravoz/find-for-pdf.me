@@ -187,7 +187,11 @@ function ChatSidebar({
       <div className="sidebar-footer">
         <div className="sidebar-user">
         <div className="sidebar-avatar">
-          <UserRound size={20} strokeWidth={1.8} />
+          {user.avatarUrl ? (
+            <img src={user.avatarUrl} alt="" />
+          ) : (
+            <UserRound size={20} strokeWidth={1.8} />
+          )}
         </div>
 
           <div className="sidebar-user-info">

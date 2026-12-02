@@ -281,15 +281,30 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--color-primary) 15%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 15%,
+    transparent
+  );
+  color: var(--color-primary);
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.sidebar-avatar svg {
+  flex-shrink: 0;
   color: var(--color-primary);
 }
 
 .sidebar-avatar img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  border-radius: inherit;
 }
 
 .sidebar-user-info {
@@ -494,9 +509,10 @@
   font-size: 12px;
 }
 
-.message-sources a {
-  color: var(--color-primary);
+.message-sources .message-source {
+  color: var(--color-text-secondary);
   overflow-wrap: anywhere;
+  cursor: default;
 }
 
 /* Thinking animation */
@@ -979,13 +995,28 @@
 
 .message-row.user .message-content {
   align-items: flex-end;
-  text-align: right;
+  text-align: left;
+}
+
+.message-row.user .message-text {
+  text-align: left;
 }
 
 .message-row.assistant .message-content {
   align-items: flex-start;
   text-align: left;
+  gap: 3px;
 }
+
+.assistant-markdown p {
+  margin: 0 0 2px;
+  line-height: 1.65;
+}
+
+.assistant-markdown p:has(.generated-image-card) {
+  margin: 0;
+}
+
 
 .message-text {
   overflow-wrap: anywhere;
@@ -1368,10 +1399,10 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 9px;
-  width: min(420px, 100%);
+  gap: 7px;
+  width: min(500px, 100%);
   max-width: 100%;
-  margin: 10px 0 4px;
+  margin: 0;
 }
 
 .generated-image-preview {
@@ -1472,4 +1503,238 @@
   .generated-image-lightbox {
     padding: 56px 12px 12px;
   }
+}
+
+
+/* Message attachments */
+
+.chat-attachments {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  width: 100%;
+  max-width: 100%;
+}
+
+.chat-attachments-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+  max-width: 100%;
+}
+
+.chat-attachment {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(260px, 100%);
+  min-width: 0;
+  padding: 9px 11px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-base-200);
+  color: var(--color-base-content);
+  text-align: left;
+}
+
+.chat-attachment-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.chat-attachment-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  gap: 3px;
+}
+
+.chat-attachment-name {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-attachment-info small {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+/* Non-clickable RAG sources */
+
+.message-source {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  cursor: default;
+}
+
+
+/* Message action buttons */
+
+.message-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.message-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--color-base-content);
+  opacity: 0.65;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    opacity 0.2s ease;
+}
+
+/* Copy and edit */
+.message-actions .message-copy-button:hover,
+.message-actions .message-edit-button:hover {
+  background: var(--color-base-200);
+  color: var(--color-primary);
+  opacity: 1;
+}
+
+/* Delete */
+.message-actions .message-delete-button:hover {
+  background: color-mix(
+    in srgb,
+    var(--color-error) 15%,
+    transparent
+  );
+  color: var(--color-error);
+  opacity: 1;
+}
+
+/* Regenerate */
+.message-actions .message-regenerate-button:hover {
+  background: var(--color-base-200);
+  color: var(--color-primary);
+  opacity: 1;
+}
+
+/* Disabled */
+.message-actions button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.message-actions button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.generated-file-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(390px, 100%);
+  box-sizing: border-box;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-base-200);
+  color: var(--color-base-content);
+  text-align: left;
+  transition: none;
+}
+
+.generated-file-card:hover {
+  border-color: var(--color-border);
+  background: var(--color-base-200);
+}
+
+.generated-file-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: color-mix(
+    in srgb,
+    var(--color-primary) 15%,
+    transparent
+  );
+  color: var(--color-primary);
+}
+
+.generated-file-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 5px;
+}
+
+.generated-file-name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.generated-file-format {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+}
+
+.generated-file-download {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--color-base-300);
+  color: var(--color-base-content);
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.generated-file-download:hover {
+  background: var(--color-primary);
+  color: white;
+}
+
+.generated-file-download:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.assistant-markdown p:has(+ p .generated-image-card) {
+  margin-bottom: 0 !important;
+}
+
+.assistant-markdown p:has(.generated-image-card) {
+  margin-top: -8px !important;
+  margin-bottom: 0 !important;
+}
+
+.generated-image-card {
+  margin-top: 0 !important;
 }

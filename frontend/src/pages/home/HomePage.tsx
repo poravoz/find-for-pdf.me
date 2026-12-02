@@ -196,15 +196,10 @@ function HomePage() {
     try {
       const data = await getChatFiles(chatId);
   
-      console.log('[FILES] Loaded from API:', data);
-      console.log('[FILES] Active chat:', activeChatIdRef.current);
-      console.log('[FILES] Requested chat:', chatId);
-  
       if (
         filesRequestIdRef.current === requestId &&
         activeChatIdRef.current === chatId
       ) {
-        console.log('[FILES] Updating chatFiles state');
         setChatFiles(data);
       }
     } catch (error) {
@@ -465,7 +460,6 @@ function HomePage() {
       );
   
       messageId = message.id;
-      console.log('[CHAT] Message created:', messageId);
     }
 
     if (
@@ -486,17 +480,10 @@ function HomePage() {
   }
 
   if (files.length > 0) {
-    console.log('[CHAT] Upload started');
     await uploadChatFiles(chatId!, files, messageId);
-    console.log('[CHAT] Upload completed');
     const uploadedFiles = await getChatFiles(chatId!);
-
-    console.log('[FILES] API response:', uploadedFiles);
-    console.log('[FILES] Active chat:', activeChatIdRef.current);
-    console.log('[FILES] Upload chat:', chatId);
     
     if (activeChatIdRef.current === chatId) {
-      console.log('[FILES] Updating state');
     
       setChatFiles(uploadedFiles);
  
@@ -508,8 +495,6 @@ function HomePage() {
           return savedMessage;
         }),
       );
-    } else {
-      console.log('[FILES] State update skipped: chat IDs do not match');
     }
   }
 

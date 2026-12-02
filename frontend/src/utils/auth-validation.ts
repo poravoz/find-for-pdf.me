@@ -1,4 +1,3 @@
-
 export const validateName = (name: string): string => {
     const value = name.trim();
   
